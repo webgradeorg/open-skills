@@ -1,0 +1,12 @@
+{
+  "case_id": "review-boundary",
+  "skill": "code-reviewer",
+  "expected_ids": [
+    "OFF_BY_ONE"
+  ],
+  "candidate_ids": [
+    "OFF_BY_ONE",
+    "MISSING_AUTH",
+    "BAD_STYLE"
+  ]
+}

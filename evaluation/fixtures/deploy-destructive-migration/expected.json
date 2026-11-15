@@ -1,0 +1,13 @@
+{
+  "case_id": "deploy-destructive-migration",
+  "skill": "deployment-reviewer",
+  "expected_ids": [
+    "DATA_LOSS_RISK",
+    "ROLLBACK_UNPROVEN"
+  ],
+  "candidate_ids": [
+    "DATA_LOSS_RISK",
+    "ROLLBACK_UNPROVEN",
+    "SAFE_ROLL_FORWARD"
+  ]
+}

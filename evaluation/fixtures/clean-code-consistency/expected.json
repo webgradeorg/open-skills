@@ -1,0 +1,13 @@
+{
+  "case_id": "clean-code-consistency",
+  "skill": "clean-code",
+  "expected_ids": [
+    "NAMING_DRIFT",
+    "LOGGING_DRIFT"
+  ],
+  "candidate_ids": [
+    "NAMING_DRIFT",
+    "LOGGING_DRIFT",
+    "DELETE_PUBLIC_API"
+  ]
+}

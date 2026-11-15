@@ -1,0 +1,12 @@
+{
+  "case_id": "api-object-auth",
+  "skill": "secure-api-review",
+  "expected_ids": [
+    "BOLA"
+  ],
+  "candidate_ids": [
+    "BOLA",
+    "UNAUTHENTICATED",
+    "INSECURE_TRANSPORT"
+  ]
+}

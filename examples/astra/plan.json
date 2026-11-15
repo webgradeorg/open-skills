@@ -1,0 +1,9 @@
+{
+  "evaluator_id": "auditor-2",
+  "agent_session": "auditor-clean-session",
+  "tests": [
+    {"id": "deny-other", "criterion_id": "owner-guard", "kind": "negative", "description": "Deny a nonowner", "method": "Seed two accounts, try cross-account read"},
+    {"id": "allow-owner", "criterion_id": "owner-allow", "kind": "positive", "description": "Allow the owner", "method": "Seed account and check 200 response"},
+    {"id": "regression", "criterion_id": "owner-allow", "kind": "regression", "description": "Retain expected response schema", "method": "Compare schema and status to trusted baseline"}
+  ]
+}

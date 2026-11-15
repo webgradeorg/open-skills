@@ -1,0 +1,12 @@
+{
+  "case_id": "investigate-retry",
+  "skill": "bug-investigator",
+  "expected_ids": [
+    "NON_IDEMPOTENT_HANDLER"
+  ],
+  "candidate_ids": [
+    "NON_IDEMPOTENT_HANDLER",
+    "MYSQL_INJECTION",
+    "TIMEZONE_MISMATCH"
+  ]
+}

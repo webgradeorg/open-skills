@@ -1,0 +1,13 @@
+{
+  "case_id": "perf-n-plus-one",
+  "skill": "performance-optimizer",
+  "expected_ids": [
+    "N_PLUS_ONE",
+    "BENCHMARK_REQUIRED"
+  ],
+  "candidate_ids": [
+    "N_PLUS_ONE",
+    "MEMORY_LEAK",
+    "BENCHMARK_REQUIRED"
+  ]
+}

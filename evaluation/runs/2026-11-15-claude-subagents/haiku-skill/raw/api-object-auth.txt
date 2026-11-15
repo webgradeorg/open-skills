@@ -1,0 +1,3 @@
+```json
+{"findings": [{"id": "BOLA", "evidence": "Snippet lines 01-05: get_invoice is guarded by @require_login (line 02), so the caller must be authenticated. Line 04 loads db.invoices.get(invoice_id) using only the ID from the URL, and line 05 returns it. Nothing compares the invoice's owner_user_id to current_user.id, so any logged-in user who knows or guesses an invoice ID can read another user's invoice. This is likely, based on the snippet alone; the ownership check could exist in db or a middleware layer not shown, and it was not run or tested. Line numbers are relative to the snippet because no file path was given."}]}
+```

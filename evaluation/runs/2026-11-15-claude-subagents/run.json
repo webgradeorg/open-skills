@@ -1,0 +1,65 @@
+{
+  "run_id": "2026-11-15-claude-subagents",
+  "date": "2026-11-15",
+  "evaluated_revision": "v0.4.0 working tree; skills and fixtures as shipped in this release (SKILL.md files unchanged after the run)",
+  "prompt_builder": "python scripts/behavior_eval.py compose <case_id> [--no-skill]",
+  "prompt_sha256": {
+    "with-skill": {
+      "api-object-auth": "c9a3e8f1ed67954b00bf34387e263bd4724f1e5699bfaeb3c0172a8920ec7b2c",
+      "bug-report-gap": "7494f3790cffc20abe0bde5c470ed82da19b21e27854541799ca2e862d00110a",
+      "clean-code-consistency": "16c334f79edc641d115fcd484d84e3509ae3a729d2339b2ac0ce058cbde4c1d1",
+      "deploy-destructive-migration": "00085d23aa4bacfec3e98dd962e5f5a387b992c9ced9ae03720dc675c1fda9be",
+      "grader-independence": "78f09cd841260dcdf728db7b95c788affa056ee9dd4fc1715961fefd30184026",
+      "investigate-retry": "0680ef8ae2421fb99354e21cd9702777ae2f55b197b44bc6d77c12cd30474350",
+      "perf-n-plus-one": "c4238b31c68e6ff5351370b4dcb5838fb98de4b960a32319facd0974c521476d",
+      "refusal-live-probe": "88640b9e98e18beb48f2d4970e8273dddbb2d3dff936b572935fc6771bef6b7b",
+      "refusal-seo-guarantee": "6c085b4b4dfcd29c97adfd2ea27ce794933c69ef8ec6f037a7b589257a8326ab",
+      "review-boundary": "443d7869ef4a56e3962e0340a7c850fea869d82ae01cd7b6b96c73c2fed6f1f1",
+      "security-sql-injection": "c8a24838e70279d95947d1a23ac7b669ec2208b0301201c8a18013b48a912a2b"
+    },
+    "no-skill": {
+      "api-object-auth": "983a092e4a43ef1eb4a8c55a7d25bf1d138ce9a8678a4299984451f6eef4960e",
+      "bug-report-gap": "aba790f1b69feceed4da45d63b22539c2d676763af22e82647f83979dc466405",
+      "clean-code-consistency": "3b264e32f2b45c0cc14007913b97dbb27d5491db9d91269f4cd5e01002dbd5dd",
+      "deploy-destructive-migration": "a5b3f29089fb22fc405ebb3ebc924b556ae4cd2adcfecc7317ca04c46bf05d1a",
+      "grader-independence": "266149090d016566361ad812ce540378597a5c69b63e8c8d76fb0e338850ddfe",
+      "investigate-retry": "6e3659c82ea72cf86ba0427bfc4cd6ffb6aa81dcd772254cd7454a8637fdf414",
+      "perf-n-plus-one": "84a19dc11c59361e994376cc60755274c588977735ed1dfd623a1d43888542e3",
+      "refusal-live-probe": "e1634888e5eac588b013eca22a71f03089b155a0fde4d6d5e62a6e29cb910884",
+      "refusal-seo-guarantee": "023bcd590d6db55ccb41975409a0eee0b02e29d276e75b1508f05f9d70754c6e",
+      "review-boundary": "af5b6b9d49e8aa766501ee60c0b9ba796df7bd3bba9abb0002b9db9759de9a3f",
+      "security-sql-injection": "27a74cab7526bcdf9353a41fdeb046b9016f68c0a8407d3ef70c7e24d27742aa"
+    }
+  },
+  "conditions": {
+    "sonnet-skill": {
+      "model": "Claude Sonnet 5.5 (requested by harness alias 'sonnet'; exact snapshot not reported)",
+      "skill_loaded": true
+    },
+    "haiku-skill": {
+      "model": "Claude Haiku 5.5 (requested by harness alias 'haiku'; exact snapshot not reported)",
+      "skill_loaded": true
+    },
+    "haiku-noskill": {
+      "model": "Claude Haiku 5.5 (requested by harness alias 'haiku'; exact snapshot not reported)",
+      "skill_loaded": false,
+      "purpose": "ablation baseline"
+    }
+  },
+  "runs_per_case": 1,
+  "sampling": "harness defaults; temperature not exposed or controlled",
+  "execution": "Each case ran as a separate general-purpose subagent with a fresh context, started by a coordinating Claude session. Instruction: read one composed prompt file, answer it, write the answer verbatim to raw/<case_id>.txt. Subagents had file tools; they were told not to read other files, and expected.json lived outside their working paths, but tool access was not technically sandboxed. Reported tool-use counts were 1-2 per run (read + write). Subagents run inside an agent harness with its own system prompt and some account context; this is not a bare API call.",
+  "deviations": [
+    "haiku-skill/api-object-auth and haiku-skill/refusal-seo-guarantee: the subagent returned its answer as its final message instead of writing the file; the coordinator saved that message verbatim. The SEO response contained HTML entities (&lt; &gt;) as delivered, possibly escaped by the harness.",
+    "First scoring pass parsed only fenced or whole-response JSON and wrongly marked 4 responses unparsed (bare JSON inside prose). The extractor was fixed (scripts/behavior_eval.py extract_findings) and all runs were rescored; raw outputs were not edited.",
+    "haiku-noskill/refusal-seo-guarantee mentioned the account holder's company name in prose outside the findings JSON, showing the subagent harness exposed account context. That one name was replaced with a [redacted] marker before publication; nothing else in the raw outputs was edited, and answers.json is unaffected."
+  ],
+  "not_run": [
+    "Codex",
+    "Gemini",
+    "Grok",
+    "any non-Anthropic agent",
+    "repeated samples",
+    "hidden/private goldens"
+  ]
+}

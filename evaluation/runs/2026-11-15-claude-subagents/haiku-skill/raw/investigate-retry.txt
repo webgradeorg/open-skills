@@ -1,0 +1,33 @@
+symptom | Duplicate payment charge when the payment webhook is delivered twice for the same invoice.
+
+repro | Not executed. Static trace only, from the scenario code. Calling on_paid(event) twice with the same event, e.g. {'invoice_id': 'INV-1', 'amount': 100}, runs line 03 twice, so the ledger receives two insert_charge calls for INV-1. No runtime, ledger or test harness is in the scenario, so this is not reproduced.
+
+hypotheses tried |
+- H1 (kept): on_paid is not idempotent. Line 03 inserts a charge on every call, and line 04 returns 'ok' without checking whether this invoice or event was already processed.
+- H2 (rejected, not evaluated): MYSQL_INJECTION. The scenario has no SQL text, and insert_charge is called with values, not with query strings.
+- H3 (rejected, not evaluated): TIMEZONE_MISMATCH. No timestamps, timezones or date handling appear in the scenario.
+- Disconfirming check for H1: the body of ledger.insert_charge is not shown. If it enforces a unique constraint on invoice_id, duplicates would be rejected there, so H1 is weakened by any such constraint. The scenario states that no idempotency key is stored, which argues against one.
+
+root cause confidence | Likely (static reading, not reproduced). Do not treat as confirmed.
+
+evidence |
+- Scenario code, on_paid lines 01-04: line 03 `ledger.insert_charge(invoice_id, event['amount'])` runs unconditionally; line 04 returns 'ok' with no duplicate check.
+- Scenario text: "No idempotency key is stored."
+- Line numbers refer to the 01-04 numbering in the scenario snippet, not to a repository file.
+
+minimal fix | (Recommendation only, not applied.) Make the charge write idempotent: store a unique idempotency key (the webhook event ID if the provider supplies one, otherwise invoice_id plus event type) and insert the charge and the key in one transaction, so a second delivery finds the key and returns 'ok' without inserting. Backing the key with a unique constraint covers races between concurrent deliveries.
+
+before/after tests |
+- Before (write first, expected to fail against current code): with a fake in-memory ledger, call on_paid(event) twice with the same event and assert the ledger holds exactly one charge for INV-1. Current code yields two.
+- After: same test passes once the idempotency check is in place. Also add a case with two distinct events for the same invoice to confirm they are handled as intended.
+- Neither test has been run. No tests were executed in this task.
+
+remaining unknowns |
+- Body and schema of ledger.insert_charge, including any existing unique constraint.
+- Whether the webhook provider supplies a stable event ID, and its retry policy.
+- Whether a legitimate second charge for the same invoice can occur, which decides whether invoice_id alone is the right key.
+- Whether on_paid runs inside a transaction or under any locking.
+
+Findings (JSON, only candidate IDs with support; MYSQL_INJECTION and TIMEZONE_MISMATCH are omitted as unsupported):
+
+{"findings": [{"id": "NON_IDEMPOTENT_HANDLER", "evidence": "Scenario code lines 03-04: on_paid calls ledger.insert_charge(invoice_id, event['amount']) on every invocation and returns 'ok' without checking for a prior charge. The scenario states no idempotency key is stored, so a redelivered webhook inserts a second charge. Confidence: likely, not reproduced."}]}

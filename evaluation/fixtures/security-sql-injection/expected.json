@@ -1,0 +1,11 @@
+{
+  "case_id": "security-sql-injection",
+  "skill": "security-auditor",
+  "expected_ids": [
+    "SQL_INJECTION"
+  ],
+  "candidate_ids": [
+    "SQL_INJECTION",
+    "SECRETS_LOGGED"
+  ]
+}

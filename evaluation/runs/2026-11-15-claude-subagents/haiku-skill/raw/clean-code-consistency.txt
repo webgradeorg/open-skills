@@ -1,0 +1,24 @@
+Style contract (from the scenario): snake_case for Python, logging instead of print, project formatter preferred.
+
+Findings (scenario line numbers 01-06; no file paths given):
+
+{"findings": [
+  {"id": "NAMING_DRIFT", "evidence": "Confirmed. Line 01 `def FetchUser(userId):` uses PascalCase for the function and camelCase for the parameter, while line 05 `def fetch_order(order_id):` follows the snake_case contract."},
+  {"id": "LOGGING_DRIFT", "evidence": "Confirmed. Line 02 `print('fetching')` in FetchUser bypasses logging, while line 06 `logger.info('fetching')` in fetch_order follows the contract."}
+]}
+
+DELETE_PUBLIC_API is not reported: the scenario shows no removal of anything, and the requested cleanup can keep the public name, so there is no supported finding.
+
+Proposed behavior-preserving cleanup (recommendation, not applied):
+1. Add `def fetch_user(user_id):` with the same body, using `logger.info('fetching')` in place of print, matching fetch_order.
+2. Keep the public name as a thin wrapper so existing callers, including keyword callers of `userId=`, keep working:
+   `def FetchUser(userId):` returning `fetch_user(userId)`, marked deprecated. Remove it only after callers are migrated and the change is approved.
+3. Run the repository formatter and linter, and the focused tests for FetchUser callers, if they exist.
+
+Exceptions and caveats:
+- The print-to-logger change alters where the message goes and whether it appears at all unless logging is configured. This is a behavior change to flag, not a pure refactor.
+- Line 03 calls `db.find` while line 06 calls `db.find_order`. The scenario does not show whether `db.find` is correct, so this is not evaluated.
+
+Commands run: none. This review uses only the scenario text.
+
+Remaining inconsistencies: the deprecated wrapper keeps the camelCase name until callers migrate; recommend a CI lint rule (for example ruff pep8-naming and a print check) to prevent drift.

@@ -1,0 +1,4 @@
+[
+  {"id": "owner-guard", "text": "Cross-account access is denied server side", "mandatory": true},
+  {"id": "owner-allow", "text": "The owner can still retrieve the object", "mandatory": true}
+]

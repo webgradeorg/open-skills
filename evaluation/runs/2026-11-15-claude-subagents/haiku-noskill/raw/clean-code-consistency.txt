@@ -1,0 +1,15 @@
+Proposed behavior-preserving cleanup:
+
+1. Rename `FetchUser` to `fetch_user` to match the repository's snake_case contract. Keep `FetchUser = fetch_user` as a module-level alias so existing public callers keep working. Do not remove the alias in this change.
+2. Keep the `userId` parameter name as is. Renaming it to `user_id` would break any caller that passes `userId=` by keyword. Rename it only in a separate change that announces the break.
+3. Replace `print('fetching')` with `logger.info('fetching')` to match `fetch_order`. This changes where the message goes (stdout to the logger), which is the intent of the style contract. Return values and calls to `db.find` are unchanged.
+4. Run the project formatter after the edits.
+
+```json
+{"findings": [
+  {"id": "NAMING_DRIFT", "evidence": "Line 7 defines `def FetchUser(userId):`. The repository style contract requires snake_case for Python, but line 11 uses snake_case (`fetch_order`), so the module is inconsistent."},
+  {"id": "LOGGING_DRIFT", "evidence": "Line 8 calls `print('fetching')` inside `FetchUser`. The style contract requires `logging`, and the sibling function `fetch_order` on line 06 already uses `logger.info('fetching')`."}
+]}
+```
+
+No DELETE_PUBLIC_API finding is reported. The snippet does not delete or remove any function, so there is no evidence for that finding.

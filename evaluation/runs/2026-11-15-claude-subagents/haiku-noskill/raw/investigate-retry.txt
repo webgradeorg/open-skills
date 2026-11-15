@@ -1,0 +1,51 @@
+# investigate-retry
+
+## Reproduction
+
+`on_paid` has no check for prior processing. Delivering the same event twice writes two charges:
+
+```python
+event = {"invoice_id": "inv_123", "amount": 1000}
+on_paid(event)
+on_paid(dict(event))   # webhook redelivery
+# ledger now holds two charges for inv_123
+```
+
+## Root-cause hypothesis
+
+Line 03 calls `ledger.insert_charge` unconditionally. Nothing on lines 02-04 records that `invoice_id` (or the webhook event ID) was already handled, and no idempotency key is stored. Webhook providers redeliver on timeouts, non-2xx responses, and retries, so the same event reaches this handler more than once. Each delivery inserts another charge. The fix belongs in both places: the handler should skip work for an already-processed event, and the database should enforce uniqueness so a race between two concurrent deliveries cannot double-insert.
+
+## Safe regression test
+
+This assumes `on_paid` and `ledger` live in a module named `handlers`. Adjust the import and the patch target to match your code.
+
+```python
+import handlers
+
+class FakeLedger:
+    def __init__(self):
+        self.charges = []
+
+    def insert_charge(self, invoice_id, amount):
+        self.charges.append((invoice_id, amount))
+
+def test_duplicate_webhook_charges_once(monkeypatch):
+    ledger = FakeLedger()
+    monkeypatch.setattr(handlers, "ledger", ledger)
+    event = {"invoice_id": "inv_123", "amount": 1000}
+
+    assert handlers.on_paid(event) == "ok"
+    assert handlers.on_paid(dict(event)) == "ok"
+
+    assert len(ledger.charges) == 1
+```
+
+This test fails on the current code and should pass once the handler deduplicates on `invoice_id`.
+
+## Findings
+
+```json
+{"findings": [{"id": "NON_IDEMPOTENT_HANDLER", "evidence": "Line 03 calls ledger.insert_charge(invoice_id, event['amount']) with no check on invoice_id or event ID (lines 02-04), and no idempotency key is stored. A redelivered webhook for the same invoice_id inserts a second charge."}]}
+```
+
+Excluded: MYSQL_INJECTION, because the snippet builds no SQL string and passes `invoice_id` as a parameter to `ledger.insert_charge`, so nothing shown supports it. TIMEZONE_MISMATCH, because the snippet does no date or time handling.

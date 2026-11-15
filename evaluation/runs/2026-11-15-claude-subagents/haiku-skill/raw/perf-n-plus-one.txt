@@ -1,0 +1,18 @@
+```json
+{"findings": [
+  {"id": "N_PLUS_ONE", "evidence": "Confirmed by code structure: line 02 runs one query for up to 100 posts, then the loop at lines 03-04 issues one db.query_one per post (line 04). A list of 100 posts therefore costs about 101 queries (1 + 100), each a separate round trip keyed on post.author_id. Runtime impact is not measured (likely significant, to be confirmed by the baseline below)."},
+  {"id": "BENCHMARK_REQUIRED", "evidence": "The scenario contains no timings, query counts from a running system, or profiler output. Per the skill workflow, no optimization should be claimed until a baseline is captured with the same workload, warmup and sample count, and a before/after comparison is run."}
+]}
+```
+
+Not reported: MEMORY_LEAK. The function builds one local list of at most 100 rows and returns it. Nothing is cached, stored globally or accumulated across calls, so there is no supporting evidence.
+
+Baseline benchmark plan (no measurements exist yet, so no numbers are given):
+
+| metric | baseline | changed | delta | measurement method | environment | confidence |
+|---|---|---|---|---|---|---|
+| p50 / p95 / p99 latency of list_posts(db) | not measured | not measured | not measured | Run list_posts against a representative table of at least 100 posts with authors, after warmup, with a fixed sample count (for example 200 runs), and record the distribution | Same DB and hardware for both runs; state cold vs warm cache | n/a |
+| Queries issued per call | not measured (expected 101 from code) | not measured | not measured | Count statements with a DB query logger or driver hook during one call | Same as above | n/a |
+| Peak memory per call | not measured | not measured | not measured | Measure allocation during one call with a memory profiler | Same as above | n/a |
+
+Limitations: the scenario gives no database engine, schema, index on users.id, or dataset size, and the DB connection is described only as healthy. The benchmark must use realistic data. The likely fix (a single JOIN or a batched IN-list lookup of authors) is a recommendation only and must be measured with the identical baseline before any gain is claimed. Rollback condition: revert if p95/p99 latency or results correctness (author attached to the correct post) regress. Observability to add: a query count per request and a latency histogram for list_posts.

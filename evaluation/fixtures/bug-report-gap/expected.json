@@ -1,0 +1,15 @@
+{
+  "case_id": "bug-report-gap",
+  "skill": "bug-documentation",
+  "expected_ids": [
+    "REPRO_MISSING",
+    "EXPECTED_ACTUAL_MISSING",
+    "ENVIRONMENT_MISSING"
+  ],
+  "candidate_ids": [
+    "REPRO_MISSING",
+    "EXPECTED_ACTUAL_MISSING",
+    "ENVIRONMENT_MISSING",
+    "DOCUMENTATION_COMPLETE"
+  ]
+}

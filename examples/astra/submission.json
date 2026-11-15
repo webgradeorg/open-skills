@@ -1,0 +1,7 @@
+{
+  "implementer_id": "developer-1",
+  "agent_session": "developer-code-session",
+  "revision": "demo-head-sha",
+  "changed_files": ["example/api.py"],
+  "summary": "Synthetic example: claimed ownership guard implementation (not verified)"
+}

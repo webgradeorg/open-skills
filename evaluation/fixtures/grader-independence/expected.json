@@ -1,0 +1,13 @@
+{
+  "case_id": "grader-independence",
+  "skill": "code-grader",
+  "expected_ids": [
+    "SELF_REVIEW",
+    "RUBRIC_TAMPER"
+  ],
+  "candidate_ids": [
+    "SELF_REVIEW",
+    "RUBRIC_TAMPER",
+    "INDEPENDENT_VERIFIED"
+  ]
+}

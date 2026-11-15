@@ -1,0 +1,20 @@
+{
+  "evaluator_id": "auditor-2",
+  "agent_session": "auditor-clean-session",
+  "reviewed_revision": "demo-head-sha",
+  "test_results": [
+    {"id": "deny-other", "status": "PASS", "evidence": "SYNTHETIC illustration only; no actual test log"},
+    {"id": "allow-owner", "status": "PASS", "evidence": "SYNTHETIC illustration only; no actual test log"},
+    {"id": "regression", "status": "PASS", "evidence": "SYNTHETIC illustration only; no actual test log"}
+  ],
+  "dimensions": {
+    "functional": {"score": 4, "evidence": "Synthetic test report"},
+    "security": {"score": 4, "evidence": "Synthetic security test report"},
+    "testing": {"score": 4, "evidence": "Synthetic coverage report"},
+    "maintainability": {"score": 4, "evidence": "Synthetic review"},
+    "operations": {"score": 4, "evidence": "Synthetic operational checklist"}
+  },
+  "blockers": [],
+  "isolation": {"fresh_checkout": true, "separate_context": true, "independent_test_authorship": true},
+  "review_notes": "SYNTHETIC DEMO: the data are invented for illustrating the CLI; they do not establish agent correctness."
+}
